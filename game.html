@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SETS Challenge — Interactive mini-game for DS 102 set theory practice." />
+  <title>SETS Challenge | DS 102</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <!-- Sound placeholders (add src when audio files are available) -->
+  <audio id="sfx-correct" preload="none" aria-hidden="true"></audio>
+  <audio id="sfx-wrong" preload="none" aria-hidden="true"></audio>
+  <audio id="sfx-tick" preload="none" aria-hidden="true"></audio>
+
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="game-header">
+    <a href="index.html" class="game-back" aria-label="Back to SETS module">
+      <span aria-hidden="true">←</span> Back to module
+    </a>
+    <div class="game-brand">
+      <span class="game-brand-symbol">{ }</span>
+      <h1 class="game-brand-title">SETS Challenge</h1>
+    </div>
+    <div class="game-header-stats" id="header-stats" hidden>
+      <div class="stat-pill" title="Score">
+        <span class="stat-label">Score</span>
+        <span class="stat-value" id="hud-score">0</span>
+      </div>
+      <div class="stat-pill stat-pill--timer" title="Time remaining" id="hud-timer-wrap" hidden>
+        <span class="stat-label">Time</span>
+        <span class="stat-value" id="hud-timer">60</span>
+      </div>
+      <div class="stat-pill" title="Streak multiplier" id="hud-streak-wrap" hidden>
+        <span class="stat-label">×</span>
+        <span class="stat-value" id="hud-multiplier">1</span>
+      </div>
+      <div class="lives" id="hud-lives" aria-label="Lives remaining"></div>
+    </div>
+  </header>
+
+  <div class="theme-panel game-theme-panel" id="theme-panel">
+    <button type="button" class="theme-fab" id="theme-fab" aria-expanded="false" aria-controls="theme-options" aria-label="Theme settings">
+      <span aria-hidden="true">◐</span>
+    </button>
+    <div class="theme-options" id="theme-options" role="group" aria-label="Theme selection">
+      <button type="button" class="theme-btn is-active" data-theme="default" aria-pressed="true">Default</button>
+      <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Dark</button>
+      <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+
+  <main class="game-main" id="game-main">
+    <!-- Hub: mode selection -->
+    <section id="view-hub" class="game-view is-active" aria-label="Game modes">
+      <div class="hub-hero glass-card">
+        <p class="hub-eyebrow">DS 102 · Interactive Practice</p>
+        <h2 class="hub-title">Master Sets Through Play</h2>
+        <p class="hub-lead">Choose a mode. Earn points, build streaks, and beat your high score.</p>
+        <p class="hub-highscore">Best score: <strong id="hub-highscore">0</strong></p>
+        <div class="hub-progress glass-inset">
+          <span class="hub-progress-label">Difficulty level <span id="hub-level">1</span></span>
+          <div class="progress-bar" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="10" id="hub-progress-bar">
+            <div class="progress-fill" id="hub-progress-fill" style="width: 10%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-grid">
+        <button type="button" class="mode-card glass-card" data-mode="identify">
+          <span class="mode-icon">?</span>
+          <h3>Set Identification</h3>
+          <p>Classify finite, empty, subset, and more.</p>
+        </button>
+        <button type="button" class="mode-card glass-card" data-mode="operations">
+          <span class="mode-icon">∪</span>
+          <h3>Operations Challenge</h3>
+          <p>Solve union, intersection, difference, complement.</p>
+        </button>
+        <button type="button" class="mode-card glass-card" data-mode="venn">
+          <span class="mode-icon">◎</span>
+          <h3>Venn Drag & Drop</h3>
+          <p>Place elements in the correct regions.</p>
+        </button>
+        <button type="button" class="mode-card glass-card mode-card--featured" data-mode="timed">
+          <span class="mode-badge">Timed</span>
+          <span class="mode-icon">⚡</span>
+          <h3>Timed Challenge</h3>
+          <p>60s countdown, streak multiplier, mixed questions.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active gameplay -->
+    <section id="view-play" class="game-view" aria-label="Gameplay" hidden>
+      <div class="play-top">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-quit">← Quit to menu</button>
+        <p class="play-mode-label" id="play-mode-label">Mode</p>
+      </div>
+
+      <div class="play-stage glass-card" id="play-stage">
+        <div class="feedback-banner" id="feedback-banner" role="status" aria-live="polite"></div>
+        <div id="play-content"></div>
+      </div>
+
+      <div class="play-actions" id="play-actions"></div>
+    </section>
+
+    <!-- Game over -->
+    <section id="view-gameover" class="game-view" aria-label="Game over" hidden>
+      <div class="gameover-card glass-card">
+        <p class="gameover-eyebrow">Run complete</p>
+        <h2 class="gameover-title" id="gameover-title">Game Over</h2>
+        <p class="gameover-score">Score: <strong id="gameover-score">0</strong></p>
+        <p class="gameover-high" id="gameover-high">High score: 0</p>
+        <p class="gameover-stats" id="gameover-stats"></p>
+        <div class="gameover-actions">
+          <button type="button" class="btn btn-primary" id="btn-restart">Play again</button>
+          <button type="button" class="btn btn-ghost" id="btn-menu">Back to modes</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="game-footer">
+    <p>&copy; <span id="year"></span> BSCS DS 102 · SETS Challenge</p>
+  </footer>
+
+  <script src="game.js"></script>
+</body>
+</html>

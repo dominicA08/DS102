@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DS 102 Project — Interactive guide to Sets in discrete mathematics and computer science." />
+  <title>SETS | DS 102 Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Page loader -->
+  <div id="page-loader" class="page-loader" aria-hidden="true">
+    <div class="loader-orbit">
+      <span class="loader-ring"></span>
+      <span class="loader-core">∅</span>
+    </div>
+    <p class="loader-text">Initializing set theory…</p>
+  </div>
+
+  <!-- Cinematic landing overlay -->
+  <div id="landing" class="landing" role="dialog" aria-modal="true" aria-label="Welcome screen">
+    <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
+    <div class="landing-glow landing-glow--one" aria-hidden="true"></div>
+    <div class="landing-glow landing-glow--two" aria-hidden="true"></div>
+
+    <div class="landing-content">
+      <p class="landing-line landing-line--fade" data-delay="0">DS 102 PROJECT</p>
+      <h1 class="landing-title landing-title--glow landing-title--fade" data-delay="1">SETS</h1>
+    </div>
+
+    <button type="button" id="landing-continue" class="landing-continue" aria-label="Continue to main content">
+      Enter the module
+    </button>
+  </div>
+
+  <!-- Theme control -->
+  <div class="theme-panel" id="theme-panel">
+    <button type="button" class="theme-fab" id="theme-fab" aria-expanded="false" aria-controls="theme-options" aria-label="Open theme settings">
+      <span class="theme-fab-icon" aria-hidden="true">◐</span>
+    </button>
+    <div class="theme-options" id="theme-options" role="group" aria-label="Theme selection">
+      <button type="button" class="theme-btn is-active" data-theme="default" aria-pressed="true">Default</button>
+      <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Dark</button>
+      <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+
+  <!-- Main application (visible behind landing blur) -->
+  <div id="app" class="app">
+    <header class="site-header" id="site-header">
+      <a href="#hero" class="logo" aria-label="SETS home">
+        <span class="logo-symbol">{ }</span>
+        <span class="logo-text">SETS<span class="logo-tag">DS 102</span></span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="main-nav" id="main-nav" aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="#intro" class="nav-link">Introduction</a></li>
+          <li><a href="#types" class="nav-link">Types</a></li>
+          <li><a href="#finite-infinite" class="nav-link">Finite & Infinite</a></li>
+          <li><a href="#special-sets" class="nav-link">Special Sets</a></li>
+          <li><a href="#subsets" class="nav-link">Subsets</a></li>
+          <li><a href="#operations" class="nav-link">Operations</a></li>
+          <li><a href="#venn" class="nav-link">Venn Diagrams</a></li>
+          <li><a href="#applications" class="nav-link">CS Applications</a></li>
+          <li><a href="game.html" class="nav-link nav-link--game">SETS Challenge</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <!-- Hero -->
+      <section id="hero" class="hero section">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy reveal">
+            <p class="eyebrow">Discrete Structures · Module I</p>
+            <h1 class="hero-title">The Language of <span class="text-gradient">Sets</span></h1>
+            <p class="hero-lead">
+              Explore foundations of set theory — from empty sets to Venn diagrams — with interactive cards built for DS 102.
+            </p>
+            <div class="hero-actions">
+              <a href="#intro" class="btn btn-primary">Start learning</a>
+              <a href="game.html" class="btn btn-ghost btn-game">Play SETS Challenge</a>
+            </div>
+          </div>
+          <div class="hero-visual reveal" data-delay="1">
+            <div class="set-orbit glass-card">
+              <div class="orbit-ring orbit-ring--a"></div>
+              <div class="orbit-ring orbit-ring--b"></div>
+              <div class="orbit-center">U</div>
+              <span class="orbit-label orbit-label--a">A</span>
+              <span class="orbit-label orbit-label--b">B</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Introduction -->
+      <section id="intro" class="section">
+        <div class="container">
+          <header class="section-header reveal">
+            <span class="section-num">01</span>
+            <h2 class="section-title">Introduction to Sets</h2>
+            <p class="section-desc">A set is a well-defined collection of distinct objects, called elements or members.</p>
+          </header>
+          <div class="card-grid">
+            <article class="edu-card glass-card reveal interactive-card" tabindex="0">
+              <div class="edu-card-icon">∈</div>
+              <h3>Membership</h3>
+              <p>If <em>x</em> is an element of set <em>A</em>, we write <strong>x ∈ A</strong>. Otherwise, <strong>x ∉ A</strong>.</p>
+              <div class="card-detail" hidden>
+                <p>Example: 3 ∈ {1, 2, 3, 4} and 5 ∉ {1, 2, 3, 4}.</p>
+              </div>
+              <span class="card-cta">Tap to expand</span>
+            </article>
+            <article class="edu-card glass-card reveal interactive-card" data-delay="1" tabindex="0">
+              <div class="edu-card-icon">{ }</div>
+              <h3>Roster Notation</h3>
+              <p>List elements inside braces: <strong>A = {a, b, c}</strong>.</p>
+              <div class="card-detail" hidden>
+                <p>Order does not matter: {a, b} = {b, a}.</p>
+              </div>
+              <span class="card-cta">Tap to expand</span>
+            </article>
+            <article class="edu-card glass-card reveal interactive-card" data-delay="2" tabindex="0">
+              <div class="edu-card-icon">|</div>
+              <h3>Set-Builder</h3>
+              <p><strong>{x | P(x)}</strong> — all x such that property P(x) holds.</p>
+              <div class="card-detail" hidden>
+                <p>Example: {n | n ∈ ℤ, n &gt; 0} is the set of positive integers.</p>
+              </div>
+              <span class="card-cta">Tap to expand</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Types of Sets -->
+      <section id="types" class="section section-alt">
+        <div class="container">
+          <header class="section-header reveal">
+            <span class="section-num">02</span>
+            <h2 class="section-title">Types of Sets</h2>
+            <p class="section-desc">Sets are classified by structure, size, and relationship to other sets.</p>
+          </header>
+          <ul class="type-list">
+            <li class="type-item glass-card reveal interactive-card" tabindex="0">
+              <h3>Finite Set</h3>
+              <p>Contains a countable number of elements.</p>
+              <span class="type-example">e.g. {1, 2, 3}</span>
+            </li>
+            <li class="type-item glass-card reveal interactive-card" data-delay="1" tabindex="0">
+              <h3>Infinite Set</h3>
+              <p>Contains endlessly many elements.</p>
+              <span class="type-example">e.g. ℕ = {1, 2, 3, …}</span>
+            </li>
+            <li class="type-item glass-card reveal interactive-card" data-delay="2" tabindex="0">
+              <h3>Singleton Set</h3>
+              <p>Exactly one element.</p>
+              <span class="type-example">e.g. {π}</span>
+            </li>
+            <li class="type-item glass-card reveal interactive-card" data-delay="3" tabindex="0">
+              <h3>Power Set</h3>
+              <p>All subsets of a set A, denoted P(A).</p>
+              <span class="type-example">|P(A)| = 2<sup>|A|</sup></span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Finite and Infinite -->
+      <section id="finite-infinite" class="section">
+        <div class="container split-layout">
+          <div class="split-copy reveal">
+            <span class="section-num">03</span>
+            <h2 class="section-title">Finite and Infinite Sets</h2>
+            <p>A set is <strong>finite</strong> if it is empty or if there exists a bijection to {1, 2, …, n} for some n ∈ ℕ. Otherwise it is <strong>infinite</strong>.</p>
+            <p>Cardinality measures “size”: |{a,b,c}| = 3, while |ℕ| is aleph-null (ℵ₀).</p>
+          </div>
+          <div class="compare-panel glass-card reveal" data-delay="1">
+            <div class="compare-col">
+              <h3>Finite</h3>
+              <p class="compare-symbol">|A| = n</p>
+              <ul>
+                <li>Weekdays in a week</li>
+                <li>Bits in a byte</li>
+              </ul>
+            </div>
+            <div class="compare-divider" aria-hidden="true"></div>
+            <div class="compare-col">
+              <h3>Infinite</h3>
+              <p class="compare-symbol">|A| = ℵ₀</p>
+              <ul>
+                <li>All integers ℤ</li>
+                <li>All strings Σ*</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Special sets -->
+      <section id="special-sets" class="section section-alt">
+        <div class="container">
+          <header class="section-header reveal">
+            <span class="section-num">04</span>
+            <h2 class="section-title">Empty, Equal, Equivalent & Universal</h2>
+          </header>
+          <div class="card-grid card-grid--2">
+            <article id="empty-set" class="edu-card glass-card reveal">
+              <h3>Empty Set ∅</h3>
+              <p>The set with no elements. ∅ ⊆ A for every set A.</p>
+            </article>
+            <article id="equal-sets" class="edu-card glass-card reveal" data-delay="1">
+              <h3>Equal Sets</h3>
+              <p>A = B when they have exactly the same elements (extensionality).</p>
+            </article>
+            <article id="equivalent-sets" class="edu-card glass-card reveal" data-delay="2">
+              <h3>Equivalent Sets</h3>
+              <p>A ≈ B when |A| = |B| — same cardinality, not necessarily same elements.</p>
+            </article>
+            <article id="universal-set" class="edu-card glass-card reveal" data-delay="3">
+              <h3>Universal Set U</h3>
+              <p>Contains all objects under discussion in a given context.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subsets -->
+      <section id="subsets" class="section">
+        <div class="container">
+          <header class="section-header reveal">
+            <span class="section-num">05</span>
+            <h2 class="section-title">Subsets</h2>
+            <p class="section-desc">A ⊆ B means every element of A is in B. Proper subset A ⊂ B adds A ≠ B.</p>
+          </header>
+          <div class="subset-demo glass-card reveal">
+            <div class="venn-mini" aria-hidden="true">
+              <div class="venn-mini-outer">U</div>
+              <div class="venn-mini-inner">A ⊆ B</div>
+            </div>
+            <div class="subset-rules">
+              <p><strong>Proper:</strong> A ⊂ B ⟺ A ⊆ B and A ≠ B</p>
+              <p><strong>Improper:</strong> Every set is a subset of itself (A ⊆ A).</p>
+              <p><strong>Power set:</strong> P(A) has 2<sup>|A|</sup> subsets.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Operations -->
+      <section id="operations" class="section section-alt">
+        <div class="container">
+          <header class="section-header reveal">
+            <span class="section-num">06</span>
+            <h2 class="section-title">Operations on Sets</h2>
+          </header>
+          <div class="ops-grid">
+            <article id="union" class="op-card glass-card reveal interactive-card" tabindex="0">
+              <h3>Union (A ∪ B)</h3>
+              <p class="op-formula">A ∪ B = {x | x ∈ A ∨ x ∈ B}</p>
+              <p>All elements in A or B or both.</p>
+            </article>
+            <article id="intersection" class="op-card glass-card reveal interactive-card" data-delay="1" tabindex="0">
+              <h3>Intersection (A ∩ B)</h3>
+              <p class="op-formula">A ∩ B = {x | x ∈ A ∧ x ∈ B}</p>
+              <p>Elements common to both sets.</p>
+            </article>
+            <article id="difference" class="op-card glass-card reveal interactive-card" data-delay="2" tabindex="0">
+              <h3>Difference (A − B)</h3>
+              <p class="op-formula">A − B = {x | x ∈ A ∧ x ∉ B}</p>
+              <p>Elements in A but not in B.</p>
+            </article>
+            <article id="complement" class="op-card glass-card reveal interactive-card" data-delay="3" tabindex="0">
+              <h3>Complement (A′)</h3>
+              <p class="op-formula">A′ = U − A</p>
+              <p>All elements in U not in A.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Venn Diagrams -->
+      <section id="venn" class="section">
+        <div class="container">
+          <header class="section-header reveal">
+            <span class="section-num">07</span>
+            <h2 class="section-title">Venn Diagrams</h2>
+            <p class="section-desc">Visual maps of set relationships inside a universal rectangle.</p>
+          </header>
+          <div class="venn-stage glass-card reveal">
+            <div class="venn-diagram" role="img" aria-label="Venn diagram showing sets A and B inside universal set U">
+              <div class="venn-u">U</div>
+              <div class="venn-circle venn-circle--a">A</div>
+              <div class="venn-circle venn-circle--b">B</div>
+              <div class="venn-overlap" aria-hidden="true">A ∩ B</div>
+            </div>
+            <div class="venn-legend">
+              <button type="button" class="venn-btn is-active" data-venn="union">Union</button>
+              <button type="button" class="venn-btn" data-venn="intersection">Intersection</button>
+              <button type="button" class="venn-btn" data-venn="difference">Difference</button>
+              <button type="button" class="venn-btn" data-venn="complement">Complement</button>
+            </div>
+            <p id="venn-caption" class="venn-caption">Union highlights everything in A or B.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CS Applications -->
+      <section id="applications" class="section section-alt">
+        <div class="container">
+          <header class="section-header reveal">
+            <span class="section-num">08</span>
+            <h2 class="section-title">Sets in Computer Science</h2>
+            <p class="section-desc">Set theory powers data structures, databases, logic, and algorithms.</p>
+          </header>
+          <div class="card-grid">
+            <article class="edu-card glass-card reveal">
+              <h3>Databases</h3>
+              <p>SQL UNION, INTERSECT, and EXCEPT mirror set operations on query results.</p>
+            </article>
+            <article class="edu-card glass-card reveal" data-delay="1">
+              <h3>Data Structures</h3>
+              <p>Hash sets enforce uniqueness; trees organize hierarchical subsets.</p>
+            </article>
+            <article class="edu-card glass-card reveal" data-delay="2">
+              <h3>Algorithms</h3>
+              <p>Graph vertices and edges are sets; visited sets prevent cycles in BFS/DFS.</p>
+            </article>
+            <article class="edu-card glass-card reveal" data-delay="3">
+              <h3>Logic & Types</h3>
+              <p>Boolean algebra and type systems use set membership and subsets.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini-game CTA -->
+      <section id="challenge" class="section challenge-cta">
+        <div class="container">
+          <div class="challenge-banner glass-card reveal">
+            <div class="challenge-banner-copy">
+              <span class="section-num">Practice</span>
+              <h2 class="section-title">SETS Challenge</h2>
+              <p class="section-desc">
+                Test your knowledge with quizzes, set operations, Venn drag-and-drop, and a timed streak mode.
+              </p>
+            </div>
+            <a href="game.html" class="btn btn-primary btn-challenge">
+              Launch mini-game
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-brand"><span class="logo-symbol">{ }</span> SETS · DS 102 Project</p>
+        <p class="footer-note">Discrete Structures — Educational module. Built for local viewing.</p>
+        <p class="footer-copy">&copy; <span id="year"></span> BSCS DS 102. All concepts reference standard set theory.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
